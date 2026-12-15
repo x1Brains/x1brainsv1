@@ -3573,15 +3573,16 @@ export const SwapTab: FC<{
         // xDEX API sequentially with 6 s timeouts — when that API is slow (10-06) the swap sat
         // for up to ~36 s before reaching this. The API methods now only run if this misses.
         if (!foundPool) {
+          // The two xDEX fee configs that exist on X1 (12-15: the old list had three Raydium
+          // configs with no account here and missed ECVmujod, so XNT/XNM traded the 2,265-XNT
+          // pool 42L71ti… instead of xDEX's own 6,535-XNT pool 8EUkm5Ch…).
           const AMM_CONFIGS = [
             '2eFPWosizV6nSAGeSvi5tRgXLoqhjnSesra23ALA248c',
-            'GVSwm4smQBYcgAJU7qjFHLQBHTc4AdB3F2HbZp6KqKof',
-            'FcRvM5tEfmAKdVLnRmBFdWkACCUXhVmhFwfCDsJ4XDEP',
-            'CQYbhr6amxUER4p5SC44C63R4qw4NFc9Z4Db9vF4tZwG',
+            'ECVmujod2RNv98T4JrkNwTTVEiMGDMyGztTaTXsYFL4x',
           ];
           try {
-            // all four candidate PDAs in ONE call; if a pair has pools under more than one
-            // fee config, trade the deepest (most of token0 in its vault)
+            // both candidate PDAs in ONE call; if a pair has pools under both fee configs,
+            // trade the deepest (most of token0 in its vault)
             const pdas = AMM_CONFIGS.map(cfg => PublicKey.findProgramAddressSync(
               [Buffer.from('pool'), new PublicKey(cfg).toBuffer(),
                new PublicKey(b0).toBuffer(), new PublicKey(b1).toBuffer()],
